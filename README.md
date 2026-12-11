@@ -115,6 +115,18 @@ Render notes:
 - Do not add cookie/session-login features to bypass private/content walls — that
   increases legal risk and platform bans.
 
+## Troubleshooting
+
+- **Clicking a quality downloads a `.json` file (e.g. `1.json`)**: the download
+  endpoint returned an error body (403 platform block, 410 expired link, 502
+  upstream failure). The frontend now reads the error and shows it in the status
+  bar instead of saving JSON. On Render datacenter IPs, set `PROXY_URL` or route
+  the platform through `EXTERNAL_API_BASE`.
+- **“Source returned non-video response”**: TikTok/Meta/YouTube blocked the server
+  IP or the signed CDN URL expired; re-parse the URL (fresh signed URL) and use a
+  residential/mobile proxy.
+- **Duplicate quality rows**: formats are deduplicated by `(height, ext, codecs)`.
+
 ## Possible extensions
 
 - **ffmpeg merge job**: for YouTube video-only formats, download to `temp_media/`,
