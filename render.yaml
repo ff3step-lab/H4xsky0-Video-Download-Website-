@@ -1,0 +1,16 @@
+# Render Blueprint (free web service). Push this repo to GitHub, then New > Web Service.
+services:
+  - type: web
+    name: cookie-less-video-downloader
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: RETENTION_SECONDS
+        value: "300"            # download link / temp file TTL (5 minutes)
+      - key: PROXY_URL
+        sync: false             # optional: http://user:pass@host:port (residential/mobile)
+      - key: EXTERNAL_API_BASE
+        sync: false             # optional: hosted parser fallback for IG/FB
