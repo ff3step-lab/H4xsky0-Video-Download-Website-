@@ -41,6 +41,19 @@ def detect_platform(url: str) -> str:
     return "unknown"
 
 
+def _dedupe(formats: list[dict], limit: int) -> list[dict]:
+    picked, seen = [], set()
+    for f in formats:
+        key = (f.get("height"), f.get("ext"), f.get("acodec"), f.get("vcodec"))
+        if key in seen:
+            continue
+        seen.add(key)
+        picked.append(f)
+        if len(picked) >= limit:
+            break
+    return picked
+
+
 def _pick_formats(info: dict, limit: int = 3) -> list[dict]:
     formats = info.get("formats") or []
 
@@ -53,8 +66,9 @@ def _pick_formats(info: dict, limit: int = 3) -> list[dict]:
         and f.get("acodec") not in (None, "none")
     ]
     progressive.sort(key=lambda f: f.get("height") or 0, reverse=True)
-    if progressive:
-        return progressive[:limit]
+    picked = _dedupe(progressive, limit)
+    if picked:
+        return picked
 
     # 2) Video-only fallbacks (DASH on YouTube). Marked needs_merge in the UI;
     #    production can extend this with an ffmpeg merge job into TEMP_DIR.
@@ -63,7 +77,7 @@ def _pick_formats(info: dict, limit: int = 3) -> list[dict]:
         if f.get("url") and f.get("vcodec") not in (None, "none")
     ]
     video_only.sort(key=lambda f: f.get("height") or 0, reverse=True)
-    return video_only[:limit] or []
+    return _dedupe(video_only, limit)
 
 
 def _classify_exception(exc: Exception) -> ParseError:

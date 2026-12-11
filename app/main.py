@@ -11,6 +11,7 @@ import json
 import os
 import time
 from contextlib import asynccontextmanager
+from urllib.parse import quote
 
 import requests
 from fastapi import FastAPI, HTTPException
@@ -85,10 +86,32 @@ def download_stream(rid: int):
         raise HTTPException(status_code=502, detail="Source server e connect kora jayni.") from exc
 
     if resp.status_code != 200:
-        raise HTTPException(status_code=502, detail=f"Source server returned {resp.status_code}.")
+        raise HTTPException(
+            status_code=502,
+            detail=f"Source server returned {resp.status_code} (blocked ba expired link). "
+                   "PROXY_URL set thakle abar try korun, na hole notun kore URL paste korun.",
+        )
 
+    upstream_ct = (resp.headers.get("Content-Type") or "").lower()
+    if "json" in upstream_ct or "html" in upstream_ct:
+        raise HTTPException(
+            status_code=502,
+            detail="Source theke video ashcheni — platform request block koreche (bot-check/geo). "
+                   "PROXY_URL ba EXTERNAL_API_BASE use korun.",
+        )
+
+    ext = row["ext"] or "mp4"
+    media_types = {
+        "mp4": "video/mp4", "webm": "video/webm", "mkv": "video/x-matroska",
+        "mov": "video/quicktime", "m4a": "audio/mp4", "mp3": "audio/mpeg",
+    }
     safe_title = (row["title"] or "video").replace("/", "_").replace('"', "").strip()[:80] or "video"
-    filename = f"{safe_title}.{row['ext'] or 'mp4'}"
+    ascii_name = f"video.{ext}"
+    utf8_name = f"{safe_title}.{ext}"
+    disposition = (
+        f"attachment; filename=\"{ascii_name}\"; "
+        f"filename*=UTF-8''{quote(utf8_name)}"
+    )
 
     def iter_stream():
         try:
@@ -100,10 +123,11 @@ def download_stream(rid: int):
 
     return StreamingResponse(
         iter_stream(),
-        media_type="video/mp4",
+        media_type=media_types.get(ext, "video/mp4"),
         headers={
-            "Content-Disposition": f'attachment; filename="{filename}"',
+            "Content-Disposition": disposition,
             "Cache-Control": "no-store",
+            "X-Content-Type-Options": "nosniff",
         },
     )
 
