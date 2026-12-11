@@ -1,1 +1,49 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Social Video Downloader — YouTube · TikTok · Instagram · Facebook</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <main class="wrap">
+    <header class="hero">
+      <div class="logo">▶ Social Video Downloader</div>
+      <p class="sub">Public video link paste korun — YouTube, TikTok, Instagram, Facebook. Kono login / cookie lagena.</p>
+      <div class="chips">
+        <span>YouTube</span><span>TikTok</span><span>Instagram</span><span>Facebook</span>
+      </div>
+    </header>
 
+    <section class="card">
+      <form id="parseForm" autocomplete="off">
+        <input
+          id="urlInput"
+          type="url"
+          placeholder="https://www.tiktok.com/@user/video/1234567890"
+          required
+        />
+        <button id="parseBtn" type="submit">Download</button>
+      </form>
+      <div id="status" class="status hidden"></div>
+      <div id="results" class="results"></div>
+    </section>
+
+    <section class="note">
+      <h3>Rules &amp; limits</h3>
+      <ul>
+        <li>Shudhu <b>public</b> content. Private / friends-only / age-restricted video namano jay na.</li>
+        <li>Download link <b>5 minute</b> valid thake; expire hole abar link paste korun.</li>
+        <li>Apni je content nichen, tar copyright / platform Terms respect korun. Shei content malik ba permission thaklei download korun.</li>
+        <li>Server kono video store kore na — stream kore pathay, tai disk overflow hoy na.</li>
+      </ul>
+    </section>
+
+    <footer>
+      Demo project. Not affiliated with YouTube / Meta / ByteDance. No cookies, no accounts.
+    </footer>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>
